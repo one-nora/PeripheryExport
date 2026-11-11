@@ -1,5 +1,6 @@
 ﻿using AssetRipper.Assets;
 using AssetRipper.Export.Configuration;
+using AssetRipper.Export.UnityProjects.Project;
 using AssetRipper.Import.Structure.Assembly;
 using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.SourceGenerated;
@@ -75,6 +76,11 @@ public class ScriptExporter : IAssetExporter
 
 	public AssemblyExportType GetExportType(string assemblyName)
 	{
+		if (CopyBaseProject.PluginsToCopy.Contains(assemblyName))
+		{
+			return AssemblyExportType.Save;
+		}
+		
 		if (ReferenceAssemblyDictionary.ContainsKey(assemblyName))
 		{
 			return AssemblyExportType.Skip;

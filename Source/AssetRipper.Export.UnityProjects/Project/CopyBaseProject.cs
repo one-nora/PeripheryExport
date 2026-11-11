@@ -13,12 +13,34 @@ namespace AssetRipper.Export.UnityProjects.Project
 	public sealed class CopyBaseProject : IPostExporter
 	{
 		private static string RIFT_PROJECT_PATH = "Resources/BaseRiftProject.zip";
+		public static List<string> PluginsToCopy = new List<string>()
+        {
+            "ALINE",
+            "andywiecko.BurstTriangulator",
+            "Clipper2Lib",
+            "Coffee.SoftMaskForUGUI",
+            "Coffee.SoftMaskForUGUI.R",
+            "Discord.Sdk",
+            "Drawing",
+            "Facepunch.Steamworks.Win64",
+            "Pathfinding.Ionic.Zip.Reduced",
+            "Rewired_Core",
+            "Rewired.UnityInputSystem",
+            "Rewired_Windows",
+            "SeppePeelman.EditorTools.SurfaceAlignTool",
+            "Sirenix.OdinInspector.Attributes",
+            "Sirenix.Serialization.Config",
+            "Sirenix.Serialization",
+            "Sirenix.Utilities",
+            "UnityMeshDecimation",
+            "WFowler1.BspImporter.Runtime",
+            "XNode",
+        };
 
 		public void DoPostExport(GameData gameData, FullConfiguration settings, FileSystem fileSystem)
 		{
 			DeleteScripts(settings, fileSystem);
 			FixPerkScript(settings, fileSystem);
-			CopyOverPlugins(gameData, settings, fileSystem);
 			
 			string baseProjectPath = RIFT_PROJECT_PATH;
 			if (!File.Exists(baseProjectPath))
@@ -69,46 +91,6 @@ namespace AssetRipper.Export.UnityProjects.Project
             {
 	            File.Delete(file);
             }
-		}
-
-		private void CopyOverPlugins(GameData gameData, FullConfiguration settings, FileSystem fileSystem)
-		{
-			List<string> pluginsToCopy = new List<string>()
-			{
-				"ALINE",
-				"andywiecko.BurstTriangulator",
-				"Clipper2Lib",
-				"Coffee.SoftMaskForUGUI",
-				"Coffee.SoftMaskForUGUI.R",
-				"Drawing",
-				"Facepunch.Steamworks.Win64",
-				"Pathfinding.Ionic.Zip.Reduced",
-				"SeppePeelman.EditorTools.SurfaceAlignTool",
-				"Sirenix.OdinInspector.Attributes",
-				"Sirenix.Serialization.Config",
-				"Sirenix.Serialization",
-				"Sirenix.Utilities",
-				"WFowler1.BspImporter.Runtime",
-				"XNode",
-			};
-			
-			IAssemblyManager assemblyManager = gameData.AssemblyManager;
-			AssemblyDefinition[] assemblies = assemblyManager.GetAssemblies().ToArray();
-			if (assemblies.Length != 0)
-			{
-				string pluginsDirectory = fileSystem.Path.Join(settings.AssetsPath, "Plugins");
-				if (!Directory.Exists(pluginsDirectory))
-					Directory.CreateDirectory(pluginsDirectory);
-				
-				foreach (AssemblyDefinition assembly in assemblies)
-				{
-					if (pluginsToCopy.Contains(assembly.Name))
-					{
-						string filepath = fileSystem.Path.Join(pluginsDirectory, SpecialFileNames.AddAssemblyFileExtension(assembly.Name!));
-						assemblyManager.SaveAssembly(assembly, filepath, fileSystem);
-					}
-				}
-			}
 		}
 		
 		private void ReplaceShaderCopiesWithZipFiles(string zipPath, FullConfiguration settings, FileSystem fileSystem)
