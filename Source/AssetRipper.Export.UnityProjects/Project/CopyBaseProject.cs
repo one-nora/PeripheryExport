@@ -28,10 +28,20 @@ namespace AssetRipper.Export.UnityProjects.Project
             "Rewired.UnityInputSystem",
             "Rewired_Windows",
             "SeppePeelman.EditorTools.SurfaceAlignTool",
+            "Shipmate.Porting.Addons",
+            "Shipmate.Porting.Base",
+            "Shipmate.Porting.Logs",
+            "Shipmate.Porting.MockedPlatform",
+            "Shipmate.Utilities",
             "Sirenix.OdinInspector.Attributes",
             "Sirenix.Serialization.Config",
             "Sirenix.Serialization",
             "Sirenix.Utilities",
+            "UniTask.Addressables",
+            "UniTask",
+            "UniTask.DOTween",
+            "UniTask.Linq",
+            "UniTask.TextMeshPro",
             "UnityMeshDecimation",
             "WFowler1.BspImporter.Runtime",
             "XNode",
@@ -91,12 +101,28 @@ namespace AssetRipper.Export.UnityProjects.Project
             {
 	            File.Delete(file);
             }
+
+            var unityFolder = Path.Combine(scriptsDirectory, "Assembly-CSharp", "Unity");
+            if (Directory.Exists(unityFolder))
+	            Directory.Delete(unityFolder, true);
+            
+            var rewiredDemosFolder = Path.Combine(scriptsDirectory, "Assembly-CSharp", "Rewired", "Demos");
+            if (Directory.Exists(rewiredDemosFolder))
+	            Directory.Delete(rewiredDemosFolder, true);
+            
+            var unityFolderMetaFile = unityFolder + ".meta";
+            if (File.Exists(unityFolderMetaFile))
+	            File.Delete(unityFolderMetaFile);
+
+            var rewiredDemosFolderMetaFile = rewiredDemosFolder + ".meta";
+            if (File.Exists(rewiredDemosFolderMetaFile))
+	            File.Delete(rewiredDemosFolderMetaFile);
 		}
 		
 		private void ReplaceShaderCopiesWithZipFiles(string zipPath, FullConfiguration settings, FileSystem fileSystem)
 		{
 			// Load all .shader files from Assets/Shader inside the zip
-			// Then replace the copies like xshade_0.shader with the original copy while keeping the name correctly
+			// Then replace the copies like xshader_0.shader with the original copy while keeping the name correctly
 			Dictionary<string, byte[]> zipShaders = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
 			using (ZipArchive archive = ZipFile.OpenRead(zipPath))
@@ -150,7 +176,7 @@ namespace AssetRipper.Export.UnityProjects.Project
 				}
 			}
 		}
-
+		
 		private void CopyModsFolder(GameData gameData, FullConfiguration settings, FileSystem fileSystem)
 		{
 			var modsDirectory = fileSystem.Path.Join(gameData.PlatformStructure.GameDataPath, "Mods");
