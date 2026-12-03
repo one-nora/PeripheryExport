@@ -1,4 +1,5 @@
 using AssetRipper.GUI.Web.Documentation;
+using AssetRipper.GUI.Web.MCP;
 using AssetRipper.GUI.Web.Pages;
 using AssetRipper.GUI.Web.Pages.Assets;
 using AssetRipper.GUI.Web.Pages.Bundles;
@@ -98,6 +99,7 @@ public static class WebApplicationLauncher
 		});
 
 		builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
+		builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1";
 
 		builder.Services.AddTransient<ErrorHandlingMiddleware>(static (_) => new());
 		builder.Services.ConfigureHttpJsonOptions(options =>
@@ -116,15 +118,27 @@ public static class WebApplicationLauncher
 		});
 
 		builder.Services.AddEndpointsApiExplorer();
+		builder.Services.AddMcpServer()
+			.WithHttpTransport(options => options.Stateless = true)
+			.WithTools<BuildTools>(AppJsonSerializerContext.Default.Options);
 
 		builder.Logging.ConfigureLoggingLevel();
 
 		WebApplication app = builder.Build();
 
-		// Configure the HTTP request pipeline.
+		// Reject requests from foreign origins or cross-site requests to prevent CSRF attacks
+		app.Use((context, next) =>
+		{
+			HttpRequest request = context.Request;
+			bool foreignOrigin = request.Headers.TryGetValue("Origin", out StringValues origin) && !string.Equals(origin.ToString(), $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase);
+			bool crossSite = request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site";
+			return foreignOrigin || crossSite ? Results.StatusCode(StatusCodes.Status403Forbidden).ExecuteAsync(context) : next(context);
+		});
+
 #if !DEBUG
 		app.UseMiddleware<ErrorHandlingMiddleware>();
 #endif
+
 		if (!headless)
 		{
 			app.Lifetime.ApplicationStarted.Register(() =>
@@ -143,6 +157,8 @@ public static class WebApplicationLauncher
 			// Point to the static OpenAPI file
 			c.SwaggerEndpoint(DocumentationPaths.OpenApi, "AssetRipper API");
 		});
+
+		app.MapMcp("/mcp");
 
 		//Static files
 		app.MapStaticFile("/favicon.ico", "image/x-icon");
