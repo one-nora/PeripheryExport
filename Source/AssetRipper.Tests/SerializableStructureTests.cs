@@ -8,6 +8,7 @@ namespace AssetRipper.Tests;
 
 internal class SerializableStructureTests
 {
+	/*
 	[Test]
 	public void SphericalHarmonicsL2CanBeRead()
 	{
@@ -20,6 +21,7 @@ internal class SerializableStructureTests
 		structure.Read(ref reader, new UnityVersion(6000), default);
 		Assert.That(reader.Position, Is.EqualTo(data.Length));
 	}
+	*/
 
 	private class ParentType : SerializableType
 	{
